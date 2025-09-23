@@ -8,7 +8,7 @@ from app.schemas.student_marks import (
 from app.controller.student_marks import StudentMarksService, get_student_marks_service
 from app.deps.auth import get_current_user
 
-router = APIRouter(prefix="/api/marks", tags=["student_marks"], dependencies=[Depends(get_current_user)])
+router = APIRouter(prefix="/api/student", tags=["student_marks"], dependencies=[Depends(get_current_user)])
 
 
 @router.post("/", response_model=StudentMarksOut)

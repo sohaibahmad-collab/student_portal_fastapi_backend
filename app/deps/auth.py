@@ -2,14 +2,14 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.deps.database import get_db
 from app.core.security import decode_access_token
-from app.controller import user as crud_user
+# from app.controller import user as crud_user
+from app.controller.user import UserService, get_user_service
 
 # Tells FastAPI that tokens are expected in the "Authorization: Bearer <token>" header
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
-async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)):
+async def get_current_user(token: str = Depends(oauth2_scheme),service: UserService = Depends(get_user_service)):
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -24,7 +24,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession
         raise credentials_exception
 
     # load user from DB
-    user = await crud_user.get_user(db, int(user_id))
+    user = await service.get_user(int(user_id))
     if user is None:
         raise credentials_exception
     return user

@@ -19,6 +19,7 @@ async def register_user(payload: UserCreate, service: UserService = Depends(get_
 
 @router.post("/login", response_model=Token)
 async def login_for_access_token(form_data: LoginRequest, service: UserService = Depends(get_user_service)):
+    print("login called")
     user = await service.authenticate_user(form_data.email, form_data.password)
     if not user:
         raise HTTPException(
